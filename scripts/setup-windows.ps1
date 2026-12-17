@@ -34,22 +34,29 @@ $GarminMcpSource = 'git+https://github.com/Taxuspt/garmin_mcp'
 
 function Write-Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 
-# --- 1. Python 3.12 ---------------------------------------------------------
-Write-Step 'Looking for Python 3.12'
+# --- 1. Python 3.10+ (3.12 preferred) ----------------------------------------
+# garmin_mcp needs Python 3.10 or newer. Prefer 3.12, else take the newest 3.x
+# the launcher knows (e.g. a machine with only 3.14 from the Python install manager).
+Write-Step 'Looking for Python 3.10 or newer'
 $py = Get-Command py -ErrorAction SilentlyContinue
 if (-not $py) {
     throw "Python launcher 'py' not found. Install Python 3.12 first:`n  winget install -e --id Python.Python.3.12`nthen open a new PowerShell window and re-run this script."
 }
-& py -3.12 -c "import sys; print(sys.version)"
-if ($LASTEXITCODE -ne 0) {
-    throw "Python 3.12 not found. Install it with:`n  winget install -e --id Python.Python.3.12"
+$PyVersion = $null
+foreach ($v in @('-3.12', '-3')) {
+    $out = & py $v -c "import sys; print('%d.%d' % sys.version_info[:2]) if sys.version_info >= (3, 10) else sys.exit(1)" 2>$null
+    if ($LASTEXITCODE -eq 0 -and $out) { $PyVersion = $v; break }
 }
+if (-not $PyVersion) {
+    throw "Python 3.10 or newer not found. Install it with:`n  winget install -e --id Python.Python.3.12"
+}
+& py $PyVersion -c "import sys; print(sys.version)"
 
 # --- 2. venv + garmin_mcp ---------------------------------------------------
 $VenvPython = Join-Path $VenvPath 'Scripts\python.exe'
 if (-not (Test-Path $VenvPython)) {
     Write-Step "Creating virtual environment in $VenvPath"
-    & py -3.12 -m venv $VenvPath
+    & py $PyVersion -m venv $VenvPath
     if ($LASTEXITCODE -ne 0) { throw 'Failed to create the virtual environment.' }
 }
 
