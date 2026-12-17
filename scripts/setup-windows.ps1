@@ -43,9 +43,18 @@ if (-not $py) {
     throw "Python launcher 'py' not found. Install Python 3.12 first:`n  winget install -e --id Python.Python.3.12`nthen open a new PowerShell window and re-run this script."
 }
 $PyVersion = $null
-foreach ($v in @('-3.12', '-3')) {
-    $out = & py $v -c "import sys; print('%d.%d' % sys.version_info[:2]) if sys.version_info >= (3, 10) else sys.exit(1)" 2>$null
-    if ($LASTEXITCODE -eq 0 -and $out) { $PyVersion = $v; break }
+# Windows PowerShell 5.1 turns a native command's stderr into a terminating error
+# under 'Stop', and py prints "No suitable Python runtime found" for a missing
+# version. Probe with 'Continue' so a missing 3.12 falls through to the next try.
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+try {
+    foreach ($v in @('-3.12', '-3')) {
+        $out = & py $v -c "import sys; print('%d.%d' % sys.version_info[:2]) if sys.version_info >= (3, 10) else sys.exit(1)" 2>$null
+        if ($LASTEXITCODE -eq 0 -and $out) { $PyVersion = $v; break }
+    }
+} finally {
+    $ErrorActionPreference = $prevEap
 }
 if (-not $PyVersion) {
     throw "Python 3.10 or newer not found. Install it with:`n  winget install -e --id Python.Python.3.12"
