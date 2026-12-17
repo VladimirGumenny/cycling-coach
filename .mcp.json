@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "garmin": {
+      "command": "${USERPROFILE}\\garmin-mcp\\Scripts\\python.exe",
+      "args": ["-m", "garmin_mcp"],
+      "env": {
+        "GARMIN_TZ": "America/Los_Angeles"
+      }
+    }
+  }
+}

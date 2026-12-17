@@ -1,0 +1,20 @@
+# Personal coaching data stays local by default.
+# To track it in git (only in a PRIVATE repo), delete the two lines below.
+athlete/*
+!athlete/README.md
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Downloaded activity files
+*.fit
+*.FIT
+*.gpx
+*.tcx
+downloads/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
